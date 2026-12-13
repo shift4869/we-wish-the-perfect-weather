@@ -8,7 +8,7 @@ from we_wish_the_perfect_weather.util import RecordType, Result, datetime_to_dat
 from we_wish_the_perfect_weather.util import get_now, get_tomorrow, get_yesterday, is_morning, to_builtin
 
 
-class TestEnums(unittest.TestCase):
+class TestUtil(unittest.TestCase):
     def test_result_members_are_distinct(self):
         self.assertIsNot(Result.success, Result.failed)
         self.assertEqual({member.name for member in Result}, {"success", "failed"})
@@ -18,8 +18,6 @@ class TestEnums(unittest.TestCase):
         # 実装側の綴り（forcast）をそのまま固定する。
         self.assertEqual(RecordType.forcast.value, "forcast")
 
-
-class TestFindValues(unittest.TestCase):
     def test_finds_values_in_nested_dict_and_list(self):
         obj = {
             "temperature": 20,
@@ -63,8 +61,6 @@ class TestFindValues(unittest.TestCase):
         obj = {"target": {"target": "inner"}}
         self.assertEqual(find_values(obj, "target"), [{"target": "inner"}, "inner"])
 
-
-class TestDateTimeHelpers(unittest.TestCase):
     @freeze_time("2026-12-14 07:30:00")
     def test_get_now(self):
         self.assertEqual(get_now(), "2026-12-14 07:30:00")
@@ -98,8 +94,6 @@ class TestDateTimeHelpers(unittest.TestCase):
             with self.subTest(hour=hour), freeze_time(f"2026-12-14 {hour:02d}:00:00"):
                 self.assertEqual(is_morning(), expected)
 
-
-class TestToBuiltin(unittest.TestCase):
     def test_primitives_are_returned_as_is(self):
         self.assertEqual(to_builtin(1), 1)
         self.assertEqual(to_builtin(1.5), 1.5)

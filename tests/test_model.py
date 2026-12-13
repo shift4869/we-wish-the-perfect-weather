@@ -31,7 +31,7 @@ def make_weather(**overrides):
     return Weather(**make_kwargs(**overrides))
 
 
-class TestWeatherInit(unittest.TestCase):
+class TestWeather(unittest.TestCase):
     def test_attributes_are_stored(self):
         weather = make_weather()
         self.assertIsNone(weather.id)
@@ -60,8 +60,6 @@ class TestWeatherInit(unittest.TestCase):
                 with self.assertRaisesRegex(TypeError, f"{key} must be"):
                     make_weather(**{key: invalid_value})
 
-
-class TestWeatherReprEqAndDict(unittest.TestCase):
     def test_repr_contains_class_name_and_fields(self):
         text = repr(make_weather())
         self.assertTrue(text.startswith("<Weather("))
@@ -84,8 +82,6 @@ class TestWeatherReprEqAndDict(unittest.TestCase):
         expected = {"id": None, **make_kwargs()}
         self.assertEqual(make_weather().to_dict(), expected)
 
-
-class TestWeatherCreate(unittest.TestCase):
     def test_create_from_dict(self):
         weather = Weather.create(make_kwargs())
         self.assertIsInstance(weather, Weather)
@@ -111,8 +107,6 @@ class TestWeatherCreate(unittest.TestCase):
         with self.assertRaisesRegex(TypeError, "maximum_temperature must be float"):
             Weather.create(make_kwargs(maximum_temperature=24))
 
-
-class TestWeatherTableDefinition(unittest.TestCase):
     def test_table_name_and_columns(self):
         self.assertEqual(Weather.__tablename__, "Weather")
         self.assertEqual(
@@ -170,8 +164,6 @@ class TestWeatherTableDefinition(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertFalse(columns[name].nullable)
 
-
-class TestWeatherDatabaseRoundTrip(unittest.TestCase):
     def setUp(self):
         self.engine = create_engine("sqlite:///:memory:")
         Base.metadata.create_all(self.engine)
