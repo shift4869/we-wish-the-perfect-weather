@@ -15,8 +15,7 @@ class TestUtil(unittest.TestCase):
 
     def test_record_type_values(self):
         self.assertEqual(RecordType.actual.value, "actual")
-        # 実装側の綴り（forcast）をそのまま固定する。
-        self.assertEqual(RecordType.forcast.value, "forcast")
+        self.assertEqual(RecordType.forecast.value, "forecast")
 
     def test_finds_values_in_nested_dict_and_list(self):
         obj = {

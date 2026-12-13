@@ -72,7 +72,7 @@ class TestWeather(unittest.TestCase):
     def test_eq_depends_only_on_target_date_and_record_type(self):
         self.assertEqual(make_weather(), make_weather(maximum_temperature=30.0, is_perfect=False))
         self.assertNotEqual(make_weather(), make_weather(target_date="2026-12-15"))
-        self.assertNotEqual(make_weather(), make_weather(record_type="forcast"))
+        self.assertNotEqual(make_weather(), make_weather(record_type="forecast"))
 
     def test_eq_with_other_type_is_false(self):
         self.assertFalse(make_weather() == "2026-12-14")
@@ -185,7 +185,7 @@ class TestWeather(unittest.TestCase):
     def test_id_is_autoincremented(self):
         with Session(self.engine) as session:
             first = make_weather()
-            second = make_weather(target_date="2026-12-15", record_type="forcast")
+            second = make_weather(target_date="2026-12-15", record_type="forecast")
             session.add_all([first, second])
             session.commit()
             self.assertEqual(second.id, first.id + 1)
