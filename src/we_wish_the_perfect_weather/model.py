@@ -11,7 +11,7 @@ class Weather(Base):
     """気象情報モデル
 
     [id] INTEGER NOT NULL UNIQUE,
-    [target_date] TEXT NOT NULL,
+    [target_date] TEXT,
     [record_type] TEXT NOT NULL,
     [is_perfect] Boolean NOT NULL,
     [maximum_temperature] Float NOT NULL,
@@ -22,7 +22,7 @@ class Weather(Base):
     [maximum_precipitation] Float NOT NULL,
     [maximum_wind_speed] Float NOT NULL,
     [maximum_pollen_count] Integer NOT NULL,
-    [registered_at] TEXT NOT NULL,
+    [registered_at] TEXT,
     PRIMARY KEY([id])
     """
 
