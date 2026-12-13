@@ -6,12 +6,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from we_wish_the_perfect_weather.model import Base, Weather
+from we_wish_the_perfect_weather.util import RecordType
 
 
 def make_kwargs(**overrides):
     kwargs = {
         "target_date": "2026-12-14",
-        "record_type": "actual",
+        "record_type": RecordType.actual.value,
         "is_perfect": True,
         "maximum_temperature": 24.5,
         "minimum_temperature": 18.0,
@@ -72,7 +73,7 @@ class TestWeather(unittest.TestCase):
     def test_eq_depends_only_on_target_date_and_record_type(self):
         self.assertEqual(make_weather(), make_weather(maximum_temperature=30.0, is_perfect=False))
         self.assertNotEqual(make_weather(), make_weather(target_date="2026-12-15"))
-        self.assertNotEqual(make_weather(), make_weather(record_type="forecast"))
+        self.assertNotEqual(make_weather(), make_weather(record_type=RecordType.forecast.value))
 
     def test_eq_with_other_type_is_false(self):
         self.assertFalse(make_weather() == "2026-12-14")
@@ -185,7 +186,7 @@ class TestWeather(unittest.TestCase):
     def test_id_is_autoincremented(self):
         with Session(self.engine) as session:
             first = make_weather()
-            second = make_weather(target_date="2026-12-15", record_type="forecast")
+            second = make_weather(target_date="2026-12-15", record_type=RecordType.forecast.value)
             session.add_all([first, second])
             session.commit()
             self.assertEqual(second.id, first.id + 1)
