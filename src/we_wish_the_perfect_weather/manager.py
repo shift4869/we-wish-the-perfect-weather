@@ -132,7 +132,25 @@ class Manager:
         response.raise_for_status()
         return Result.success
 
-    def make_natural_sentence(self, check: list[bool], record_type: str) -> str:
+    def make_natural_sentence(self, info: dict, record_type: str) -> str:
+        base = Manager.PW_BASE
+        check = self.check_perfection(info)
+        match info:
+            case {
+                "record_type": record_type,
+                "maximum_temperature": maximum_temperature,
+                "minimum_temperature": minimum_temperature,
+                "maximum_humidity": maximum_humidity,
+                "minimum_humidity": minimum_humidity,
+                "maximum_precipitation_probability": maximum_precipitation_probability,
+                "maximum_precipitation": maximum_precipitation,
+                "maximum_wind_speed": maximum_wind_speed,
+                "maximum_pollen_count": maximum_pollen_count,
+            }:
+                pass
+            case _:
+                raise ValueError("info structure is invalid.")
+
         natural_sentence = ""
         if all(check):
             if record_type == "actual":
@@ -142,19 +160,19 @@ class Manager:
         else:
             unusual = ""
             t = ""
-            if not check[0] and not check[1]:
+            if base["maximum_temperature"] < maximum_temperature and minimum_temperature < base["minimum_temperature"]:
                 t = "高温かつ低温"
-            elif not check[0] and check[1]:
+            elif base["maximum_temperature"] < maximum_temperature:
                 t = "高温"
-            elif check[0] and not check[1]:
+            elif minimum_temperature < base["minimum_temperature"]:
                 t = "低温"
 
             h = ""
-            if not check[2] and not check[3]:
+            if base["maximum_humidity"] < maximum_humidity and minimum_humidity < base["minimum_humidity"]:
                 h = "多湿かつ乾燥"
-            elif not check[2] and check[3]:
+            elif base["maximum_humidity"] < maximum_humidity:
                 h = "多湿"
-            elif check[2] and not check[3]:
+            elif minimum_humidity < base["minimum_humidity"]:
                 h = "乾燥"
 
             if "かつ" in t or "かつ" in h:
@@ -202,7 +220,7 @@ class Manager:
 
         self.weather_db.upsert(record)
 
-        natural_sentence = self.make_natural_sentence(check, record_type)
+        natural_sentence = self.make_natural_sentence(record, record_type)
 
         is_post_discord = self.config["discord_webhook_url"]["is_post_discord_notify"]
         if record["is_perfect"]:
