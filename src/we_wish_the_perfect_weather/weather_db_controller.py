@@ -37,38 +37,36 @@ class WeatherDBController(DBControllerBase):
                 }
         """
         Session = sessionmaker(bind=self.engine)
-        session = Session()
-
-        records = [Weather.create(params)]
-        for r in records:
-            try:
-                q = session.query(Weather).filter(
-                    and_(
-                        Weather.record_type == r.record_type,
-                        Weather.target_date == r.target_date,
+        with Session() as session:
+            records = [Weather.create(params)]
+            for r in records:
+                try:
+                    q = session.query(Weather).filter(
+                        and_(
+                            Weather.record_type == r.record_type,
+                            Weather.target_date == r.target_date,
+                        )
                     )
-                )
-                ex = q.one()
-            except NoResultFound:
-                # INSERT
-                session.add(r)
-            else:
-                # UPDATE
-                ex.target_date = r.target_date
-                ex.record_type = r.record_type
-                ex.is_perfect = r.is_perfect
-                ex.maximum_temperature = r.maximum_temperature
-                ex.minimum_temperature = r.minimum_temperature
-                ex.maximum_humidity = r.maximum_humidity
-                ex.minimum_humidity = r.minimum_humidity
-                ex.maximum_precipitation_probability = r.maximum_precipitation_probability
-                ex.maximum_precipitation = r.maximum_precipitation
-                ex.maximum_wind_speed = r.maximum_wind_speed
-                ex.maximum_pollen_count = r.maximum_pollen_count
-                ex.registered_at = r.registered_at
+                    ex = q.one()
+                except NoResultFound:
+                    # INSERT
+                    session.add(r)
+                else:
+                    # UPDATE
+                    ex.target_date = r.target_date
+                    ex.record_type = r.record_type
+                    ex.is_perfect = r.is_perfect
+                    ex.maximum_temperature = r.maximum_temperature
+                    ex.minimum_temperature = r.minimum_temperature
+                    ex.maximum_humidity = r.maximum_humidity
+                    ex.minimum_humidity = r.minimum_humidity
+                    ex.maximum_precipitation_probability = r.maximum_precipitation_probability
+                    ex.maximum_precipitation = r.maximum_precipitation
+                    ex.maximum_wind_speed = r.maximum_wind_speed
+                    ex.maximum_pollen_count = r.maximum_pollen_count
+                    ex.registered_at = r.registered_at
 
-        session.commit()
-        session.close()
+            session.commit()
 
     def select(self, limit=300) -> list[dict]:
         """WeatherからSELECTする
@@ -83,13 +81,10 @@ class WeatherDBController(DBControllerBase):
             list[dict]: SELECTしたレコードの辞書リスト
         """
         Session = sessionmaker(bind=self.engine)
-        session = Session()
-
-        res = session.query(Weather).order_by(desc(Weather.id)).limit(limit).all()
-        res_dict = [r.to_dict() for r in res]  # 辞書リストに変換
-
-        session.close()
-        return res_dict
+        with Session() as session:
+            res = session.query(Weather).order_by(desc(Weather.id)).limit(limit).all()
+            res_dict = [r.to_dict() for r in res]  # 辞書リストに変換
+            return res_dict
 
     def select_by_target_date(self, target_date: str, record_type: str) -> list[dict]:
         """特定の日付の結果or予測レコードをSELECTする
@@ -105,17 +100,15 @@ class WeatherDBController(DBControllerBase):
             list[dict]: SELECTしたレコードの辞書リスト
         """
         Session = sessionmaker(bind=self.engine)
-        session = Session()
-
-        res = (
-            session.query(Weather)
-            .filter(and_(Weather.target_date == target_date, Weather.record_type == record_type))
-            .all()
-        )
-        res_dict = [r.to_dict() for r in res]  # 辞書リストに変換
-
-        session.close()
-        return res_dict
+        with Session() as session:
+            res = (
+                session
+                .query(Weather)
+                .filter(and_(Weather.target_date == target_date, Weather.record_type == record_type))
+                .all()
+            )
+            res_dict = [r.to_dict() for r in res]  # 辞書リストに変換
+            return res_dict
 
     def is_perfect(self, target_date: str, record_type: str) -> bool:
         """特定の日付の結果or予測が "完璧な気候" かを取得する
@@ -123,31 +116,23 @@ class WeatherDBController(DBControllerBase):
         Note:
             f"select * from Weather where record_type={record_type} and target_date={target_date}"
         """
-        result = False
         Session = sessionmaker(bind=self.engine)
-        session = Session()
-
-        records = (
-            session.query(Weather)
-            .filter(
-                and_(
-                    Weather.record_type == record_type,
-                    Weather.target_date == target_date,
+        with Session() as session:
+            records = (
+                session
+                .query(Weather)
+                .filter(
+                    and_(
+                        Weather.record_type == record_type,
+                        Weather.target_date == target_date,
+                    )
                 )
+                .all()
             )
-            .all()
-        )
 
-        if not records:
-            return False
-        if len(records) != 1:
-            return False
-        result = records[0].is_perfect
-
-        session.commit()
-        session.close()
-
-        return result
+            if len(records) != 1:
+                return False
+            return records[0].is_perfect
 
 
 if __name__ == "__main__":
