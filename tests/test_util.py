@@ -1,29 +1,11 @@
 import sys
 import unittest
-from datetime import datetime
-from unittest.mock import patch
 
-from we_wish_the_perfect_weather import util
+import numpy as np
+from freezegun import freeze_time
+
 from we_wish_the_perfect_weather.util import RecordType, Result, datetime_to_date, datetime_to_yyyymmdd, find_values
 from we_wish_the_perfect_weather.util import get_now, get_tomorrow, get_yesterday, is_morning, to_builtin
-
-
-class FakeDateTime(datetime):
-    """datetime.now() を固定するためのテスト用サブクラス。"""
-
-    fixed_now = datetime(2026, 12, 14, 7, 30, 0)
-
-    @classmethod
-    def now(cls, tz=None):
-        return cls(
-            cls.fixed_now.year,
-            cls.fixed_now.month,
-            cls.fixed_now.day,
-            cls.fixed_now.hour,
-            cls.fixed_now.minute,
-            cls.fixed_now.second,
-            tzinfo=tz,
-        )
 
 
 class TestEnums(unittest.TestCase):
@@ -83,17 +65,17 @@ class TestFindValues(unittest.TestCase):
 
 
 class TestDateTimeHelpers(unittest.TestCase):
+    @freeze_time("2026-12-14 07:30:00")
     def test_get_now(self):
-        with patch.object(util, "datetime", FakeDateTime):
-            self.assertEqual(get_now(), "2026-12-14 07:30:00")
+        self.assertEqual(get_now(), "2026-12-14 07:30:00")
 
+    @freeze_time("2026-12-14 07:30:00")
     def test_get_tomorrow(self):
-        with patch.object(util, "datetime", FakeDateTime):
-            self.assertEqual(get_tomorrow(), "2026-12-15 07:30:00")
+        self.assertEqual(get_tomorrow(), "2026-12-15 07:30:00")
 
+    @freeze_time("2026-12-14 07:30:00")
     def test_get_yesterday(self):
-        with patch.object(util, "datetime", FakeDateTime):
-            self.assertEqual(get_yesterday(), "2026-12-13 07:30:00")
+        self.assertEqual(get_yesterday(), "2026-12-13 07:30:00")
 
     def test_datetime_to_date(self):
         self.assertEqual(datetime_to_date("2026-12-14 07:30:00"), "2026-12-14")
@@ -113,11 +95,8 @@ class TestDateTimeHelpers(unittest.TestCase):
 
     def test_is_morning(self):
         for hour, expected in [(0, True), (7, True), (11, True), (12, False), (23, False)]:
-            with self.subTest(hour=hour):
-                FakeDateTime.fixed_now = datetime(2026, 12, 14, hour, 0, 0)
-                with patch.object(util, "datetime", FakeDateTime):
-                    self.assertEqual(is_morning(), expected)
-        FakeDateTime.fixed_now = datetime(2026, 12, 14, 7, 30, 0)
+            with self.subTest(hour=hour), freeze_time(f"2026-12-14 {hour:02d}:00:00"):
+                self.assertEqual(is_morning(), expected)
 
 
 class TestToBuiltin(unittest.TestCase):
@@ -140,11 +119,6 @@ class TestToBuiltin(unittest.TestCase):
         self.assertEqual(sorted(to_builtin({1, 2})), [1, 2])
 
     def test_numpy_array_and_scalars(self):
-        try:
-            import numpy as np
-        except ImportError:
-            self.skipTest("numpy is not installed")
-
         self.assertEqual(to_builtin(np.array([1, 2, 3])), [1, 2, 3])
         self.assertEqual(to_builtin(np.array([[1.5], [2.5]])), [[1.5], [2.5]])
 
@@ -157,11 +131,6 @@ class TestToBuiltin(unittest.TestCase):
         self.assertIsInstance(float_value, float)
 
     def test_numpy_values_nested_in_containers(self):
-        try:
-            import numpy as np
-        except ImportError:
-            self.skipTest("numpy is not installed")
-
         self.assertEqual(
             to_builtin({"values": np.array([1, 2]), "count": np.int64(2)}),
             {"values": [1, 2], "count": 2},
