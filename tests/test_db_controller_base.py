@@ -21,8 +21,8 @@ class DummyDBController(DBControllerBase):
         self.calls.append(("select", limit))
         return [{"id": 1}]
 
-    def is_perfect(self, record_type: str, target_date: str) -> bool:
-        self.calls.append(("is_perfect", record_type, target_date))
+    def is_perfect(self, target_date: str, record_type: str) -> bool:
+        self.calls.append(("is_perfect", target_date, record_type))
         return True
 
 
@@ -66,8 +66,8 @@ class TestDBControllerBase(unittest.TestCase):
         self.assertEqual(self.controller.calls, [("select", 300), ("select", 10)])
 
     def test_is_perfect(self):
-        self.assertTrue(self.controller.is_perfect(RecordType.actual.value, "2026-12-14"))
-        self.assertEqual(self.controller.calls, [("is_perfect", "actual", "2026-12-14")])
+        self.assertTrue(self.controller.is_perfect("2026-12-14", RecordType.actual.value))
+        self.assertEqual(self.controller.calls, [("is_perfect", "2026-12-14", "actual")])
 
 
 if __name__ == "__main__":
