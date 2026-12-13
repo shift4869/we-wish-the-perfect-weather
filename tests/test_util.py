@@ -1,28 +1,11 @@
 import sys
 import unittest
 from datetime import datetime
-from pathlib import Path
 from unittest.mock import patch
 
-# パッケージがインストールされていない環境でも、リポジトリ直下から
-# `python -m unittest` で実行できるように src を import パスへ追加する。
-SRC_DIR = Path(__file__).resolve().parents[1] / "src"
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
-
-from we_wish_the_perfect_weather import util  # noqa: E402
-from we_wish_the_perfect_weather.util import (  # noqa: E402
-    RecordType,
-    Result,
-    datetime_to_date,
-    datetime_to_yyyymmdd,
-    find_values,
-    get_now,
-    get_tomorrow,
-    get_yesterday,
-    is_morning,
-    to_builtin,
-)
+from we_wish_the_perfect_weather import util
+from we_wish_the_perfect_weather.util import RecordType, Result, datetime_to_date, datetime_to_yyyymmdd, find_values
+from we_wish_the_perfect_weather.util import get_now, get_tomorrow, get_yesterday, is_morning, to_builtin
 
 
 class FakeDateTime(datetime):
@@ -186,4 +169,6 @@ class TestToBuiltin(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    if sys.argv:
+        del sys.argv[1:]
+    unittest.main(warnings="ignore")
