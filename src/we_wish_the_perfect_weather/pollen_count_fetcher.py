@@ -5,7 +5,7 @@ import httpx
 from httpx_retries import RetryTransport
 
 from we_wish_the_perfect_weather.fetcher_base import FetcherBase
-from we_wish_the_perfect_weather.util import datetime_to_date, datetime_to_yyyymmdd, get_now, get_yesterday
+from we_wish_the_perfect_weather.util import RecordType, datetime_to_date, datetime_to_yyyymmdd, get_now, get_yesterday
 
 logger = getLogger(__name__)
 logger.setLevel(INFO)
@@ -64,7 +64,7 @@ class PollenCountFetcher(FetcherBase):
         else:
             return (-1, -1)
 
-    def get_forcast_max_pollon_count(self, pollen_count_list: list[int]) -> int:
+    def get_forecast_max_pollen_count(self, pollen_count_list: list[int]) -> int:
         # 値として有効なものを集めた配列
         valid_pollen_count_list = [v for v in pollen_count_list if v != PollenCountFetcher.INVALID_VALUE]
 
@@ -103,8 +103,8 @@ class PollenCountFetcher(FetcherBase):
             a = sum(increases) / len(increases)
 
         # 予測値を取得
-        max_forcast_pollen_count = int(valid_pollen_count_list[-1] + a * m)
-        return max([max_forcast_pollen_count, max_rawdata_pollen_count])
+        max_forecast_pollen_count = int(valid_pollen_count_list[-1] + a * m)
+        return max([max_forecast_pollen_count, max_rawdata_pollen_count])
 
     def interpret(self, target_date: str, record_type: str) -> dict:
         error_value_default = {
@@ -147,14 +147,14 @@ class PollenCountFetcher(FetcherBase):
             max_rawdata_pollen_count = max(pollen_count_list[n:m])
 
             # target_dateが今日の予報ならば花粉飛散量のmaxの予測値を取得する
-            max_forcast_pollen_count = (
-                self.get_forcast_max_pollon_count(pollen_count_list[n:m])
+            max_forecast_pollen_count = (
+                self.get_forecast_max_pollen_count(pollen_count_list[n:m])
                 if target_date == datetime_to_date(get_now())
                 else max_rawdata_pollen_count
             )
 
             # 花粉飛散量のmaxをとる
-            pollen_count = max([max_forcast_pollen_count, max_rawdata_pollen_count])
+            pollen_count = max([max_forecast_pollen_count, max_rawdata_pollen_count])
 
         return {
             "target_date": target_date,
@@ -169,4 +169,4 @@ if __name__ == "__main__":
     config = orjson.loads(Path("./config/config.json").read_bytes())
     fetcher = PollenCountFetcher(config)
     print(fetcher.fetch())
-    print(fetcher.interpret(datetime_to_date(get_now()), "forecast"))
+    print(fetcher.interpret(datetime_to_date(get_now()), RecordType.forecast.value))

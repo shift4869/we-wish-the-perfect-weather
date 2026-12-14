@@ -8,7 +8,7 @@ from jinja2 import Template
 from we_wish_the_perfect_weather.fetcher_base import FetcherBase
 from we_wish_the_perfect_weather.open_meteo_fetcher import OpenMeteoFetcher
 from we_wish_the_perfect_weather.pollen_count_fetcher import PollenCountFetcher
-from we_wish_the_perfect_weather.util import Result, datetime_to_date, get_now, get_yesterday
+from we_wish_the_perfect_weather.util import RecordType, Result, datetime_to_date, get_now, get_yesterday
 from we_wish_the_perfect_weather.weather_db_controller import WeatherDBController
 
 logger = getLogger(__name__)
@@ -153,9 +153,9 @@ class Manager:
 
         natural_sentence = ""
         if all(check):
-            if record_type == "actual":
+            if record_type == RecordType.actual.value:
                 natural_sentence = "'完璧な一日'でした。"
-            elif record_type == "forecast":
+            elif record_type == RecordType.forecast.value:
                 natural_sentence = "'完璧な一日'になるでしょう。"
         else:
             unusual = ""
@@ -181,20 +181,20 @@ class Manager:
                 unusual = f"{t}{h}で、"
 
             if not check[4] or not check[5]:
-                if record_type == "actual":
+                if record_type == RecordType.actual.value:
                     unusual = unusual + "雨が降った、"
-                elif record_type == "forecast":
+                elif record_type == RecordType.forecast.value:
                     unusual = unusual + "雨が降る、"
 
             if not check[6]:
-                if record_type == "actual":
+                if record_type == RecordType.actual.value:
                     unusual = unusual + "風が強かった、"
-                elif record_type == "forecast":
+                elif record_type == RecordType.forecast.value:
                     unusual = unusual + "風が強い、"
             if not check[7]:
-                if record_type == "actual":
+                if record_type == RecordType.actual.value:
                     unusual = unusual + "花粉が多かった、"
-                elif record_type == "forecast":
+                elif record_type == RecordType.forecast.value:
                     unusual = unusual + "花粉が多い、"
 
             if unusual[-1] == "、":
@@ -203,9 +203,9 @@ class Manager:
             if unusual[-1] == "で":
                 unusual = unusual[:-1] + "の"
 
-            if record_type == "actual":
+            if record_type == RecordType.actual.value:
                 natural_sentence = unusual + "異常気象でした。"
-            elif record_type == "forecast":
+            elif record_type == RecordType.forecast.value:
                 natural_sentence = unusual + "異常気象になるでしょう。"
         return natural_sentence
 
@@ -237,8 +237,8 @@ class Manager:
         return Result.success
 
     def is_first_run_of_day(self, target_date1: str, target_date2: str) -> bool:
-        t1 = self.weather_db.select_by_target_date(target_date1, "actual")
-        t2 = self.weather_db.select_by_target_date(target_date2, "forecast")
+        t1 = self.weather_db.select_by_target_date(target_date1, RecordType.actual.value)
+        t2 = self.weather_db.select_by_target_date(target_date2, RecordType.forecast.value)
         return not (t1 and t2)
 
     def run(self) -> Result:
@@ -267,9 +267,9 @@ class Manager:
 
         logger.info("Manager register -> start.")
         # 実測値格納
-        self.register(target_date1, "actual")
+        self.register(target_date1, RecordType.actual.value)
         # 予報値格納
-        self.register(target_date2, "forecast")
+        self.register(target_date2, RecordType.forecast.value)
         logger.info("Manager register -> done.")
 
         logger.info("Manager run -> done.")

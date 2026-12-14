@@ -10,7 +10,7 @@ class Result(enum.Enum):
 
 class RecordType(enum.Enum):
     actual = "actual"
-    forcast = "forcast"
+    forecast = "forecast"
 
 
 def find_values(

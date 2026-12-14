@@ -54,7 +54,7 @@ class DBControllerBase(metaclass=ABCMeta):
         return []
 
     @abstractmethod
-    def is_perfect(self, record_type: str, target_date: str) -> bool:
+    def is_perfect(self, target_date: str, record_type: str) -> bool:
         """特定の日付の結果or予測が "完璧な気候" かを取得する
 
         Note:
